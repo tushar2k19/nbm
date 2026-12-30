@@ -51,10 +51,15 @@ const cfg = {
   database: env("MYSQL_DATABASE", env("MYSQLDATABASE", "nbm_portal")),
 };
 
+const defaultSeedPassword = env("SEED_USER_PASSWORD", "");
+if (!defaultSeedPassword) {
+  throw new Error("SEED_USER_PASSWORD must be set in .env or environment before running seed-portal-users.mjs");
+}
+
 const TEST_USERS = [
   {
     email: "editor.test@nbm.gov.in",
-    password: "Editor@123",
+    password: defaultSeedPassword,
     full_name: "Dr. Rajesh Kumar",
     mobile: "+91-9876543210",
     state_code: "BR",
@@ -62,7 +67,7 @@ const TEST_USERS = [
   },
   {
     email: "reviewer.test@nbm.gov.in",
-    password: "Reviewer@123",
+    password: defaultSeedPassword,
     full_name: "Prof. Meera Sharma",
     mobile: "+91-9876543211",
     state_code: "JK",
@@ -70,7 +75,7 @@ const TEST_USERS = [
   },
   {
     email: "reviewer.bihar@nbm.gov.in",
-    password: "Reviewer@123",
+    password: defaultSeedPassword,
     full_name: "Ms. Anjali Singh",
     mobile: "+91-9876543213",
     state_code: "BR",
@@ -78,7 +83,7 @@ const TEST_USERS = [
   },
   {
     email: "editor.jk@nbm.gov.in",
-    password: "Editor@123",
+    password: defaultSeedPassword,
     full_name: "Mr. Imran Dar",
     mobile: "+91-9876543214",
     state_code: "JK",
@@ -86,7 +91,7 @@ const TEST_USERS = [
   },
   {
     email: "editor.bihar2@nbm.gov.in",
-    password: "Editor@123",
+    password: defaultSeedPassword,
     full_name: "Mr. Amit Prasad",
     mobile: "+91-9876543215",
     state_code: "BR",
@@ -94,7 +99,7 @@ const TEST_USERS = [
   },
   {
     email: "central.admin@nbm.gov.in",
-    password: "Central@123",
+    password: defaultSeedPassword,
     full_name: "Mr. Sanjay Verma",
     mobile: "+91-9876543212",
     state_code: null,

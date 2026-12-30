@@ -49,20 +49,29 @@ function readDotEnv(filePath) {
 const dotEnv = readDotEnv(join(rootDir, ".env"));
 const env = (key, fallback) => process.env[key] || dotEnv[key] || fallback;
 
+const defaultSeedPassword = env("SEED_USER_PASSWORD", "");
+
 const cfg = {
   host: env("MYSQL_HOST", "127.0.0.1"),
   port: Number(env("MYSQL_PORT", "3306")),
   rootUser: env("MYSQL_ROOT_USER", "root"),
   rootPassword: process.env.MYSQL_ROOT_PASSWORD ?? "",
   appUser: env("MYSQL_USER", "nbm"),
-  appPassword: env("MYSQL_PASSWORD", "Nbm_Portal_Local_2026!"),
+  appPassword: env("MYSQL_PASSWORD", ""),
   database: env("MYSQL_DATABASE", "nbm_portal"),
 };
+
+if (!cfg.appPassword) {
+  throw new Error("MYSQL_PASSWORD must be set in .env or environment before running setup-mysql-local.mjs");
+}
+if (!defaultSeedPassword) {
+  throw new Error("SEED_USER_PASSWORD must be set in .env or environment before seeding test users");
+}
 
 const TEST_USERS = [
   {
     email: "editor.test@nbm.gov.in",
-    password: "Editor@123",
+    password: defaultSeedPassword,
     full_name: "Dr. Rajesh Kumar",
     mobile: "+91-9876543210",
     state_code: "BR",
@@ -70,7 +79,7 @@ const TEST_USERS = [
   },
   {
     email: "reviewer.test@nbm.gov.in",
-    password: "Reviewer@123",
+    password: defaultSeedPassword,
     full_name: "Prof. Meera Sharma",
     mobile: "+91-9876543211",
     state_code: "JK",
@@ -78,7 +87,7 @@ const TEST_USERS = [
   },
   {
     email: "reviewer.bihar@nbm.gov.in",
-    password: "Reviewer@123",
+    password: defaultSeedPassword,
     full_name: "Ms. Anjali Singh",
     mobile: "+91-9876543213",
     state_code: "BR",
@@ -86,7 +95,7 @@ const TEST_USERS = [
   },
   {
     email: "editor.jk@nbm.gov.in",
-    password: "Editor@123",
+    password: defaultSeedPassword,
     full_name: "Mr. Imran Dar",
     mobile: "+91-9876543214",
     state_code: "JK",
@@ -94,7 +103,7 @@ const TEST_USERS = [
   },
   {
     email: "editor.bihar2@nbm.gov.in",
-    password: "Editor@123",
+    password: defaultSeedPassword,
     full_name: "Mr. Amit Prasad",
     mobile: "+91-9876543215",
     state_code: "BR",
@@ -102,7 +111,7 @@ const TEST_USERS = [
   },
   {
     email: "central.admin@nbm.gov.in",
-    password: "Central@123",
+    password: defaultSeedPassword,
     full_name: "Mr. Sanjay Verma",
     mobile: "+91-9876543212",
     state_code: null,
