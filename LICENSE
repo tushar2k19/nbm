@@ -1,0 +1,27 @@
+Copyright (c) 2026 Grant Thornton Bharat LLP
+
+This repository is a reference implementation of the National Bamboo Mission
+(NBM) public portal and State/Central MIS workflow. It was prepared by
+Grant Thornton Bharat LLP for handover to the National Informatics Centre
+(NIC) and the Department of Agriculture & Farmers Welfare (DA&FW),
+Government of India.
+
+Permission is hereby granted, free of charge, to NIC, DA&FW, and other
+Government of India agencies working on NBM, to use, copy, modify, merge,
+publish, and deploy this software and its accompanying schema and API
+design, solely for official government purposes, including independently
+re-implementing the backend described herein.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+GRANT THORNTON BHARAT LLP BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY ARISING FROM THE USE OF THIS SOFTWARE.
+
+This licence does not grant permission to redistribute the software as an
+open-source product, or to use it for purposes other than the official NBM
+programme, without prior written consent of Grant Thornton Bharat LLP
+and/or DA&FW.
+
+Third-party libraries remain under their respective licences as declared in
+package.json / package-lock.json.

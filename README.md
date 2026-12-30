@@ -1,10 +1,10 @@
 # National Bamboo Mission (NBM) — Portal & MIS Reference Codebase
 
-Reference implementation of the National Bamboo Mission public portal and State/Central MIS workflow, organized for NIC handover.
+Reference implementation of the National Bamboo Mission public portal and State/Central MIS workflow, prepared by Grant Thornton Bharat LLP for NIC handover. Terms of use are in [LICENSE](LICENSE).
 
 ## Tech Stack
 
-- **Frontend:** React 19, TypeScript, Vite 8, TanStack Router, TanStack Query, Tailwind CSS v4, Radix UI, Recharts, `react-simple-maps`, `i18next`
+- **Frontend:** React 19, TypeScript, Vite 8, TanStack Router, TanStack Query, Tailwind CSS v4, Radix UI, Recharts, `i18next`
 - **Backend (Reference API):** TanStack Start (Nitro / Node.js 22+)
 - **Database:** MySQL 8 (`mysql2`)
 
@@ -32,10 +32,14 @@ Core tables:
 - `state_users` — Officer profiles and RBAC roles (`state_editor`, `state_reviewer`, `nbm_central`) scoped by `state_code`
 - `monthly_entries` — Monthly physical/financial progress entries, beneficiary details, participant counts (`total_males`, `total_females`), and workflow status
 - `entry_comments` — Threaded review comments linked to `monthly_entries`
-- `submission_cycles` — Monthly state submission deadlines and cycle status
 - `password_reset_tokens` — Invite and password-reset token hashes
 - `email_outbox` — Outbound email log / dev mailbox fallback
-- `portal_reminders` & `reminders` — Compliance reminder audit records
+- `portal_reminders` — Audit log of compliance reminder emails sent from the central board
+
+Also defined in `mysql/schema.sql` but **not used by any API or UI** (schema placeholders only):
+
+- `submission_cycles`
+- `reminders`
 
 ## Reference API Endpoints (`src/routes/api/`)
 

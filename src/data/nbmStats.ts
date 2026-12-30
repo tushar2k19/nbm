@@ -61,7 +61,7 @@ export const nbmImpactStats: NbmStatItem[] = [
     icon: "map",
     headline: "State Analytics",
     label: "India Bamboo Map",
-    sublabel: `${IMPLEMENTING_STATE_COUNT} implementing States · FY 2025-26`,
+    sublabel: `${IMPLEMENTING_STATE_COUNT} implementing States · Illustrative map`,
     link: { to: "/dashboard", hash: "map" },
   },
 ];

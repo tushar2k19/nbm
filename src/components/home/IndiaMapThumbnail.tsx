@@ -63,7 +63,7 @@ export function IndiaMapThumbnail({
           key: geoName,
           d,
           fill: stats
-            ? getChoroplethColor(stats.plantationAreaHa, stats.hasCoverage)
+            ? getChoroplethColor(stats.hasCoverage)
             : "#3d5c48",
         };
       })

@@ -9,7 +9,6 @@ import {
   getStateByGeoName,
   getStateById,
   IMPLEMENTING_STATE_COUNT,
-  implementingStates,
   type BambooStateStats,
 } from "@/data/bambooStateStats";
 import { StateMetricCard } from "@/components/dashboard/StateMetricCard";
@@ -125,7 +124,7 @@ function MapSvg({
             ? MAP_FOCUS_FILL
             : MAP_FOCUS_FILL_MUTED
           : stats
-            ? getChoroplethColor(stats.plantationAreaHa, stats.hasCoverage)
+            ? getChoroplethColor(stats.hasCoverage)
             : "#e2e8e4";
 
         return { geoName, d, stats, isFocused, fill };
@@ -301,11 +300,6 @@ export function IndiaBambooMap({ selectedId, onSelect, highlightedId }: IndiaBam
     [geoData],
   );
 
-  const maxArea = useMemo(
-    () => Math.max(...implementingStates.map((s) => s.plantationAreaHa)),
-    [],
-  );
-
   const handleGeoEnter = useCallback(
     (geoName: string, evt: React.MouseEvent) => {
       if (isTouch) return;
@@ -387,16 +381,8 @@ export function IndiaBambooMap({ selectedId, onSelect, highlightedId }: IndiaBam
           {IMPLEMENTING_STATE_COUNT} states with NBM coverage highlighted
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-3 w-6 rounded-sm" style={{ background: getChoroplethColor(maxArea * 0.2, true) }} />
-          Low
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-3 w-6 rounded-sm" style={{ background: getChoroplethColor(maxArea * 0.5, true) }} />
-          Medium
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="h-3 w-6 rounded-sm" style={{ background: getChoroplethColor(maxArea, true) }} />
-          High
+          <span className="h-3 w-6 rounded-sm" style={{ background: getChoroplethColor(true) }} />
+          NBM coverage
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-3 w-6 rounded-sm bg-[#e2e8e4] border border-border" />

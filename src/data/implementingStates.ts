@@ -1,6 +1,6 @@
 /** Implementing States — gallery from nbm.da.gov.in/Implementing-States; 26 States total (incl. Jammu & Kashmir, Punjab, Rajasthan). */
 
-import { getStateById, IMPLEMENTING_STATE_COUNT } from "@/data/bambooStateStats";
+import { IMPLEMENTING_STATE_COUNT } from "@/data/bambooStateStats";
 
 const NBM_OFFICIAL = "https://nbm.da.gov.in";
 
@@ -16,12 +16,7 @@ function mapUrl(fileStem: string) {
   return `${NBM_OFFICIAL}/images/StatesMap/${fileStem}.png`;
 }
 
-function taglineFor(id: string, fallback: string): string {
-  const stats = getStateById(id);
-  if (!stats) return fallback;
-  if (stats.plantationAreaHa > 0) {
-    return `${stats.plantationAreaHa.toLocaleString("en-IN")} Ha plantation area under NBM`;
-  }
+function taglineFor(_id: string, fallback: string): string {
   return fallback;
 }
 
