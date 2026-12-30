@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { isAuthError, requirePortalAuth } from "@/server/auth/require-portal-auth";
 import {
   PortalInputError,
+  bulkReviewEntries,
   bulkSubmitEntries,
   insertMonthlyEntry,
   listMonthlyEntries,
@@ -81,6 +82,7 @@ export const Route = createFileRoute("/api/portal/monthly-entries")({
             id?: string;
             status?: string;
             submitIds?: string[];
+            reviewIds?: string[];
             monthYear?: string;
           };
 
@@ -89,6 +91,14 @@ export const Route = createFileRoute("/api/portal/monthly-entries")({
               return Response.json({ error: "Choose a reporting month" }, { status: 400 });
             }
             const updated = await bulkSubmitEntries(auth, body.submitIds, body.monthYear);
+            return Response.json({ updated });
+          }
+
+          if (body.reviewIds?.length) {
+            if (!body.status) {
+              return Response.json({ error: "id and status are required" }, { status: 400 });
+            }
+            const updated = await bulkReviewEntries(auth, body.reviewIds, body.status);
             return Response.json({ updated });
           }
 

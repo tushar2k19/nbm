@@ -88,6 +88,15 @@ export async function patchMonthlyEntryStatus(id: string, status: string) {
   return parseJson(res);
 }
 
+export async function reviewMonthlyEntries(ids: string[], status: string) {
+  const res = await portalFetch("/api/portal/monthly-entries", {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ reviewIds: ids, status }),
+  });
+  return parseJson<{ updated: number }>(res);
+}
+
 export async function submitMonthlyEntryDrafts(ids: string[], monthYear: string) {
   const res = await portalFetch("/api/portal/monthly-entries", {
     method: "PATCH",

@@ -162,7 +162,9 @@ async function openAdmin(password, useSocket) {
 
 async function tryOpen(password) {
   let lastError;
-  for (const useSocket of [true, false]) {
+  const remoteHost = cfg.host && cfg.host !== "127.0.0.1" && cfg.host !== "localhost";
+  const attempts = remoteHost ? [false] : [true, false];
+  for (const useSocket of attempts) {
     try {
       return await openAdmin(password, useSocket);
     } catch (err) {
@@ -253,15 +255,17 @@ async function main() {
 
   await db.end();
 
-  console.log("\nDone. Add to your .env:\n");
-  console.log("VITE_DATA_BACKEND=mysql");
-  console.log(`MYSQL_HOST=${cfg.host}`);
-  console.log(`MYSQL_PORT=${cfg.port}`);
-  console.log(`MYSQL_USER=${cfg.appUser}`);
-  console.log(`MYSQL_PASSWORD=${cfg.appPassword}`);
-  console.log(`MYSQL_DATABASE=${cfg.database}`);
-  console.log("JWT_SECRET=change-me-to-a-long-random-string-for-local-dev");
-  console.log("\nTest login at /login with the credentials from scripts/setup-test-users.js");
+  console.log("\nDone.");
+  if (process.env.NODE_ENV !== "production") {
+    console.log("\nAdd to your .env:\n");
+    console.log(`MYSQL_HOST=${cfg.host}`);
+    console.log(`MYSQL_PORT=${cfg.port}`);
+    console.log(`MYSQL_USER=${cfg.appUser}`);
+    console.log(`MYSQL_PASSWORD=${cfg.appPassword}`);
+    console.log(`MYSQL_DATABASE=${cfg.database}`);
+    console.log("JWT_SECRET=change-me-to-a-long-random-string-for-local-dev");
+    console.log("\nTest login at /login with the seeded portal accounts.");
+  }
 }
 
 main().catch((err) => {

@@ -1,3 +1,6 @@
+import { isCapacityBuildingTraining } from "@/data/dropdowns";
+import { isNorthEasternState } from "@/data/indianStates";
+
 /** Shared mapping between API monthly_entries rows and editor form strings. */
 
 export type EditorEntryFormValues = {
@@ -18,8 +21,47 @@ export type EditorEntryFormValues = {
   center_share_lakhs: string;
   state_share_lakhs: string;
   total_capacity: string;
+  total_males: string;
+  total_females: string;
   employment_generated: string;
 };
+
+function wholeCount(value: string): number | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (!/^\d+$/.test(trimmed)) return null;
+  return Number(trimmed);
+}
+
+/** Suggested female count for training entries (participants minus males; floor at 0). */
+export function deriveTrainingFemales(participants: string, males: string): string | null {
+  const total = wholeCount(participants);
+  const maleCount = wholeCount(males);
+  if (total == null || maleCount == null) return null;
+  return String(Math.max(0, total - maleCount));
+}
+
+function shareAmount(value: string): number | null {
+  const trimmed = value.trim();
+  if (!/^\d+(\.\d+)?$/.test(trimmed)) return null;
+  const amount = Number(trimmed);
+  return Number.isFinite(amount) ? amount : null;
+}
+
+function formatLakhs(amount: number): string {
+  return (Math.round(amount * 100) / 100).toFixed(2).replace(/\.?0+$/, "");
+}
+
+/**
+ * State share from Center Share.
+ * North-Eastern states (including Sikkim): 1/9. All other states: 2/3.
+ */
+export function deriveStateShareLakhs(centerShare: string, state: string): string | null {
+  const center = shareAmount(centerShare);
+  if (center == null) return null;
+  const ratio = isNorthEasternState(state) ? 1 / 9 : 2 / 3;
+  return formatLakhs(center * ratio);
+}
 
 export function emptyEditorEntryForm(defaultStateLabel = ""): EditorEntryFormValues {
   return {
@@ -40,6 +82,8 @@ export function emptyEditorEntryForm(defaultStateLabel = ""): EditorEntryFormVal
     center_share_lakhs: "",
     state_share_lakhs: "",
     total_capacity: "",
+    total_males: "",
+    total_females: "",
     employment_generated: "",
   };
 }
@@ -68,6 +112,8 @@ export function monthlyEntryToFormValues(
     center_share_lakhs: entry.center_share_lakhs != null ? String(entry.center_share_lakhs) : "",
     state_share_lakhs: entry.state_share_lakhs != null ? String(entry.state_share_lakhs) : "",
     total_capacity: str(entry.total_capacity),
+    total_males: entry.total_males != null ? String(entry.total_males) : "",
+    total_females: entry.total_females != null ? String(entry.total_females) : "",
     employment_generated:
       entry.employment_generated != null ? String(entry.employment_generated) : "",
   };
@@ -94,6 +140,8 @@ export function editorFormToPayload(formData: EditorEntryFormValues): Record<str
     center_share_lakhs: formData.center_share_lakhs ? parseFloat(formData.center_share_lakhs) : null,
     state_share_lakhs: formData.state_share_lakhs ? parseFloat(formData.state_share_lakhs) : null,
     total_capacity: formData.total_capacity || null,
+    total_males: isCapacityBuildingTraining(formData.activity) ? wholeCount(formData.total_males) : null,
+    total_females: isCapacityBuildingTraining(formData.activity) ? wholeCount(formData.total_females) : null,
     employment_generated: formData.employment_generated
       ? parseInt(formData.employment_generated, 10)
       : null,

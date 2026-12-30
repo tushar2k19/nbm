@@ -12,7 +12,6 @@ import { I18nextProvider } from "react-i18next";
 
 import appCss from "../styles.css?url";
 import i18n from "../i18n";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { initAppLocale, LOCALE_INIT_SCRIPT } from "../lib/locale";
 import { initTextScale, TEXT_SCALE_INIT_SCRIPT } from "../lib/textScale";
 import SiteLayout from "../components/SiteLayout";
@@ -44,9 +43,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   const isChunkError =
     error?.message?.includes("Failed to fetch dynamically imported module") ||

@@ -33,6 +33,59 @@ export const ACTIVITY_OPTIONS = [
 
 export type ActivityOption = (typeof ACTIVITY_OPTIONS)[number];
 
+/** Only this activity records a participant headcount instead of capacity. */
+export const CAPACITY_BUILDING_TRAINING_ACTIVITY =
+  "Capacity Building Training (in no. of persons)" as const satisfies ActivityOption;
+
+export function isCapacityBuildingTraining(activity: string): boolean {
+  return activity === CAPACITY_BUILDING_TRAINING_ACTIVITY;
+}
+
+// ── Capacity units per activity (null = no unit defined yet) ──
+/**
+ * Maps each activity to its Total Capacity unit of measurement.
+ * Only activities with a known unit are listed; all others implicitly have no unit.
+ * This is the single source of truth — the frontend reads from here to display units
+ * and to add a unit column in Excel exports.
+ */
+export const ACTIVITY_CAPACITY_UNITS: Partial<Record<ActivityOption, string>> = {
+  "Nursery (in nos.)": "Plants/Annum",
+  "Plantation (in ha)": "Plants/Ha",
+};
+
+/**
+ * Returns the unit of measurement for Total Capacity of the given activity,
+ * or null if no unit is defined yet.
+ */
+export function getActivityCapacityUnit(activity: string): string | null {
+  return (ACTIVITY_CAPACITY_UNITS as Record<string, string>)[activity] ?? null;
+}
+
+// ── Activity-level frozen (always-disabled) fields ──
+/**
+ * Some activities make certain fields irrelevant regardless of beneficiary type.
+ * List the EditorEntryFormValues keys that should be frozen (disabled & cleared)
+ * for each activity.
+ */
+export const ACTIVITY_FROZEN_FIELDS: Partial<Record<ActivityOption, ReadonlyArray<string>>> = {
+  "Capacity Building Training (in no. of persons)": [
+    "father_husband_name",
+    "gender",
+    "age",
+    "category",
+    "employment_generated",
+  ],
+};
+
+/**
+ * Returns the set of form field keys that must be frozen for the given activity,
+ * overriding even the Individual beneficiary type rules.
+ */
+export function getActivityFrozenFields(activity: string): ReadonlyArray<string> {
+  return (ACTIVITY_FROZEN_FIELDS as Record<string, ReadonlyArray<string>>)[activity] ?? [];
+}
+
+
 // ── Beneficiary Type (6 items) ──
 export const BENEFICIARY_TYPE_OPTIONS = [
   "Institution- Govt.",

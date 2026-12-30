@@ -1,6 +1,6 @@
 /**
  * Focus styling for the India bamboo choropleth map.
- * Mitra gold gradient + white halo — matches chatbot "How may I help you" bubble.
+ * Mitra gold gradient + white halo.
  */
 
 export const MAP_FOCUS_FILL = "url(#nbm-focus-gradient)";

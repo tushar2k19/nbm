@@ -24,8 +24,11 @@ export function getMysqlPool(): Pool {
   const host = process.env.MYSQL_HOST ?? "127.0.0.1";
   const port = Number(process.env.MYSQL_PORT ?? "3306");
   const user = process.env.MYSQL_USER ?? "nbm";
-  const password = process.env.MYSQL_PASSWORD ?? "nbm_local_dev";
+  const password = process.env.MYSQL_PASSWORD ?? (process.env.NODE_ENV === "production" ? "" : "nbm_local_dev");
   const database = process.env.MYSQL_DATABASE ?? "nbm_portal";
+  if (process.env.NODE_ENV === "production" && !password) {
+    throw new Error("MYSQL_PASSWORD is required in production");
+  }
 
   pool = mysql.createPool({
     host,

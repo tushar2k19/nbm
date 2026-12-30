@@ -45,7 +45,7 @@ export function buildNbmEmailHtml(content: NbmEmailContent): string {
     ? `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:8px 0 18px;">
         <tr>
           <td style="border-radius:6px;background:${COLORS.brand};">
-            <a href="${content.cta.href}" target="_blank" rel="noopener noreferrer"
+            <a href="${content.cta.href}" rel="noopener noreferrer"
                style="display:inline-block;padding:12px 22px;font-family:${FONT};font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:6px;">
               ${content.cta.label}
             </a>
@@ -100,6 +100,28 @@ export function buildNbmEmailHtml(content: NbmEmailContent): string {
     </tr>
   </table>
 </div>`.trim();
+}
+
+/** Pull the one-time set/reset password URL from stored outbox content. */
+export function extractPasswordActionFromMail(
+  text: string,
+  html: string,
+): { href: string; label: string } | null {
+  const urlPattern = /https?:\/\/[^\s"'<>]+\/set-password\?token=[A-Za-z0-9_-]+/i;
+  const textMatch = text.match(urlPattern);
+  if (textMatch?.[0]) {
+    const label = /reset your password/i.test(text) ? "Reset password" : "Set password";
+    return { href: textMatch[0], label };
+  }
+
+  const htmlMatch = html.match(/href="([^"]*\/set-password\?token=[^"]+)"/i);
+  if (htmlMatch?.[1]) {
+    const href = htmlMatch[1].replace(/&amp;/g, "&");
+    const label = /Reset password/i.test(html) ? "Reset password" : "Set password";
+    return { href, label };
+  }
+
+  return null;
 }
 
 /** Full document for iframe preview (isolates email CSS from the site shell). */

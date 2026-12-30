@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { isAuthError, requirePortalAuth } from "@/server/auth/require-portal-auth";
 import { requestOrigin, requestPasswordReset } from "@/server/portal/officers";
 import { smtpConfigured } from "@/server/mail/deliver";
 
@@ -13,10 +14,12 @@ export const Route = createFileRoute("/api/auth/forgot-password")({
           }
 
           const previewPath = await requestPasswordReset(body.email, requestOrigin(request));
+          const auth = await requirePortalAuth(request);
+          const canPreview = !isAuthError(auth) && auth.profile.role === "nbm_central";
           return Response.json({
             ok: true,
             message: "If this address is registered, a password message is ready.",
-            previewPath: !smtpConfigured() && previewPath ? previewPath : null,
+            previewPath: canPreview && !smtpConfigured() && previewPath ? previewPath : null,
           });
         } catch (err) {
           console.error("[api/auth/forgot-password]", err);

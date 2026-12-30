@@ -24,7 +24,7 @@ type MetricAccentProps = {
   className?: string;
 };
 
-/** KPI / metric label row — Mitra gold gradient (matches chatbot bubble). */
+/** KPI / metric label row — Mitra gold gradient. */
 export function MetricAccent({
   icon: Icon,
   children,

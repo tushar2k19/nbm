@@ -628,7 +628,6 @@ export function PageHero({
   );
 }
 
-import BambooChatbot from "./BambooChatbot";
 import { MitraGoldGradientDefs } from "@/components/MetricAccent";
 
 export default function SiteLayout() {
@@ -638,9 +637,6 @@ export default function SiteLayout() {
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none"><Outlet /></main>
       <SiteFooter />
-      {/* Temporarily hidden — chatbot floating icon
-      <BambooChatbot />
-      */}
     </div>
   );
 }

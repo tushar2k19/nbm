@@ -60,7 +60,6 @@ import { Route as ContactWhosWhoRouteImport } from './routes/contact.whos-who'
 import { Route as ContactStructureRouteImport } from './routes/contact.structure'
 import { Route as ContactStateRouteImport } from './routes/contact.state'
 import { Route as ContactHeadQuarterRouteImport } from './routes/contact.head-quarter'
-import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiPortalStateUsersRouteImport } from './routes/api/portal/state-users'
 import { Route as ApiPortalReportingCompliancePreviewRouteImport } from './routes/api/portal/reporting-compliance-preview'
 import { Route as ApiPortalReportingComplianceRouteImport } from './routes/api/portal/reporting-compliance'
@@ -331,11 +330,6 @@ const ContactHeadQuarterRoute = ContactHeadQuarterRouteImport.update({
   path: '/head-quarter',
   getParentRoute: () => ContactRoute,
 } as any)
-const ApiChatRoute = ApiChatRouteImport.update({
-  id: '/api/chat',
-  path: '/api/chat',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPortalStateUsersRoute = ApiPortalStateUsersRouteImport.update({
   id: '/api/portal/state-users',
   path: '/api/portal/state-users',
@@ -427,7 +421,6 @@ export interface FileRoutesByFullPath {
   '/tenders-vacancies': typeof TendersVacanciesRoute
   '/training-module': typeof TrainingModuleRouteWithChildren
   '/website-policies': typeof WebsitePoliciesRoute
-  '/api/chat': typeof ApiChatRoute
   '/contact/head-quarter': typeof ContactHeadQuarterRoute
   '/contact/state': typeof ContactStateRoute
   '/contact/structure': typeof ContactStructureRoute
@@ -486,7 +479,6 @@ export interface FileRoutesByTo {
   '/success-stories': typeof SuccessStoriesRoute
   '/tenders-vacancies': typeof TendersVacanciesRoute
   '/website-policies': typeof WebsitePoliciesRoute
-  '/api/chat': typeof ApiChatRoute
   '/contact/head-quarter': typeof ContactHeadQuarterRoute
   '/contact/state': typeof ContactStateRoute
   '/contact/structure': typeof ContactStructureRoute
@@ -552,7 +544,6 @@ export interface FileRoutesById {
   '/tenders-vacancies': typeof TendersVacanciesRoute
   '/training-module': typeof TrainingModuleRouteWithChildren
   '/website-policies': typeof WebsitePoliciesRoute
-  '/api/chat': typeof ApiChatRoute
   '/contact/head-quarter': typeof ContactHeadQuarterRoute
   '/contact/state': typeof ContactStateRoute
   '/contact/structure': typeof ContactStructureRoute
@@ -619,7 +610,6 @@ export interface FileRouteTypes {
     | '/tenders-vacancies'
     | '/training-module'
     | '/website-policies'
-    | '/api/chat'
     | '/contact/head-quarter'
     | '/contact/state'
     | '/contact/structure'
@@ -678,7 +668,6 @@ export interface FileRouteTypes {
     | '/success-stories'
     | '/tenders-vacancies'
     | '/website-policies'
-    | '/api/chat'
     | '/contact/head-quarter'
     | '/contact/state'
     | '/contact/structure'
@@ -743,7 +732,6 @@ export interface FileRouteTypes {
     | '/tenders-vacancies'
     | '/training-module'
     | '/website-policies'
-    | '/api/chat'
     | '/contact/head-quarter'
     | '/contact/state'
     | '/contact/structure'
@@ -809,7 +797,6 @@ export interface RootRouteChildren {
   TendersVacanciesRoute: typeof TendersVacanciesRoute
   TrainingModuleRoute: typeof TrainingModuleRouteWithChildren
   WebsitePoliciesRoute: typeof WebsitePoliciesRoute
-  ApiChatRoute: typeof ApiChatRoute
   MailboxIdRoute: typeof MailboxIdRoute
   ApiAuthForgotPasswordRoute: typeof ApiAuthForgotPasswordRoute
   ApiAuthLoginRoute: typeof ApiAuthLoginRoute
@@ -1183,13 +1170,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactHeadQuarterRouteImport
       parentRoute: typeof ContactRoute
     }
-    '/api/chat': {
-      id: '/api/chat'
-      path: '/api/chat'
-      fullPath: '/api/chat'
-      preLoaderRoute: typeof ApiChatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/portal/state-users': {
       id: '/api/portal/state-users'
       path: '/api/portal/state-users'
@@ -1395,7 +1375,6 @@ const rootRouteChildren: RootRouteChildren = {
   TendersVacanciesRoute: TendersVacanciesRoute,
   TrainingModuleRoute: TrainingModuleRouteWithChildren,
   WebsitePoliciesRoute: WebsitePoliciesRoute,
-  ApiChatRoute: ApiChatRoute,
   MailboxIdRoute: MailboxIdRoute,
   ApiAuthForgotPasswordRoute: ApiAuthForgotPasswordRoute,
   ApiAuthLoginRoute: ApiAuthLoginRoute,

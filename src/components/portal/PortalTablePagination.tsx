@@ -18,7 +18,6 @@ type Props = {
   total: number;
   pageSize: PortalPageSize;
   onPageChange: (page: number) => void;
-  onPageSizeChange: (size: PortalPageSize) => void;
   disabled?: boolean;
 };
 
@@ -28,7 +27,6 @@ export function PortalTablePagination({
   total,
   pageSize,
   onPageChange,
-  onPageSizeChange,
   disabled = false,
 }: Props) {
   const start = total === 0 ? 0 : page * pageSize + 1;
@@ -58,12 +56,12 @@ export function PortalTablePagination({
         </span>
         <label className="inline-flex items-center gap-2">
           <span className="text-xs font-medium text-foreground">Rows per page</span>
-          <Select
-            value={String(pageSize)}
-            onValueChange={(value) => onPageSizeChange(Number(value) as PortalPageSize)}
-            disabled={disabled}
-          >
-            <SelectTrigger className="h-8 w-[4.5rem]" aria-label="Rows per page">
+          <Select value={String(DEFAULT_PORTAL_PAGE_SIZE)} disabled>
+            <SelectTrigger
+              className="h-8 w-[4.5rem]"
+              aria-label="Rows per page"
+              title="Fixed at 10 rows per page"
+            >
               <SelectValue placeholder={String(DEFAULT_PORTAL_PAGE_SIZE)} />
             </SelectTrigger>
             <SelectContent>

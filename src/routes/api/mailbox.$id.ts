@@ -2,18 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { RowDataPacket } from "mysql2/promise";
 import { isAuthError, requirePortalAuth } from "@/server/auth/require-portal-auth";
 import { getMysqlPool } from "@/server/db/mysql";
-import { mailFromAddress, smtpConfigured } from "@/server/mail/deliver";
+import { mailFromAddress } from "@/server/mail/deliver";
 
 export const Route = createFileRoute("/api/mailbox/$id")({
   server: {
     handlers: {
       GET: async ({ request, params }) => {
         try {
-          if (smtpConfigured()) {
-            const auth = await requirePortalAuth(request);
-            if (isAuthError(auth) || auth.profile.role !== "nbm_central") {
-              return Response.json({ error: "Forbidden" }, { status: 403 });
-            }
+          const auth = await requirePortalAuth(request);
+          if (isAuthError(auth) || auth.profile.role !== "nbm_central") {
+            return Response.json({ error: "Forbidden" }, { status: 403 });
           }
 
           const db = getMysqlPool();

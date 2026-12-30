@@ -2,7 +2,6 @@ import { createStart, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
 import { attachMysqlAuth } from "@/integrations/mysql-auth-attacher";
-import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
@@ -19,9 +18,7 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   }
 });
 
-const useSupabaseBackend = process.env.VITE_DATA_BACKEND === "supabase";
-
 export const startInstance = createStart(() => ({
-  functionMiddleware: [useSupabaseBackend ? attachSupabaseAuth : attachMysqlAuth],
+  functionMiddleware: [attachMysqlAuth],
   requestMiddleware: [errorMiddleware],
 }));

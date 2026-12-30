@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { RowDataPacket } from "mysql2/promise";
 import { getMysqlPool } from "@/server/db/mysql";
 import type { PortalAuthContext } from "@/server/auth/require-portal-auth";
-import { ENTRY_STATUS } from "@/data/dropdowns";
+import { ENTRY_STATUS, isCapacityBuildingTraining } from "@/data/dropdowns";
 import { indianStates } from "@/data/indianStates";
 import {
   indiaYearMonth,
@@ -77,13 +77,14 @@ export async function insertMonthlyEntry(auth: PortalAuthContext, body: Record<s
 
   const id = randomUUID();
   const db = getMysqlPool();
+  const counts = participantCounts(String(body.activity ?? ""), body);
   await db.query(
     `INSERT INTO monthly_entries (
       id, state_code, month_year, activity, beneficiary_name, beneficiary_type,
       father_husband_name, gender, age, category, mobile, village, block, district, state, pin_code,
       total_project_investment_lakhs, center_share_lakhs, state_share_lakhs, total_capacity,
-      employment_generated, status, created_by, updated_by
-    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      total_males, total_females, employment_generated, status, created_by, updated_by
+    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [
       id,
       auth.profile.state_code,
@@ -105,6 +106,8 @@ export async function insertMonthlyEntry(auth: PortalAuthContext, body: Record<s
       body.center_share_lakhs ?? null,
       body.state_share_lakhs ?? null,
       body.total_capacity ?? null,
+      counts.total_males,
+      counts.total_females,
       body.employment_generated ?? null,
       body.status ?? ENTRY_STATUS.DRAFT,
       auth.userId,
@@ -155,6 +158,7 @@ function parseEditableEntryFields(body: Record<string, unknown>) {
         ? Number(body.state_share_lakhs)
         : null,
     total_capacity: body.total_capacity ? String(body.total_capacity) : null,
+    ...participantCounts(activity, body),
     employment_generated:
       body.employment_generated != null && body.employment_generated !== ""
         ? Number(body.employment_generated)
@@ -191,7 +195,7 @@ export async function updateMonthlyEntry(
       father_husband_name = ?, gender = ?, age = ?, category = ?, mobile = ?,
       village = ?, block = ?, district = ?, state = ?, pin_code = ?,
       total_project_investment_lakhs = ?, center_share_lakhs = ?, state_share_lakhs = ?,
-      total_capacity = ?, employment_generated = ?,
+      total_capacity = ?, total_males = ?, total_females = ?, employment_generated = ?,
       status = ?, updated_by = ?
      WHERE id = ?`,
     [
@@ -212,6 +216,8 @@ export async function updateMonthlyEntry(
       fields.center_share_lakhs,
       fields.state_share_lakhs,
       fields.total_capacity,
+      fields.total_males,
+      fields.total_females,
       fields.employment_generated,
       revertDeclinedToDraft ? ENTRY_STATUS.DRAFT : status,
       auth.userId,
@@ -264,6 +270,42 @@ export async function updateMonthlyEntryStatus(auth: PortalAuthContext, id: stri
       id,
     ]);
   }
+}
+
+export async function bulkReviewEntries(auth: PortalAuthContext, ids: string[], status: string) {
+  if (auth.profile.role !== "state_reviewer" || !auth.profile.state_code) {
+    throw new Error("Forbidden");
+  }
+  if (!REVIEWER_DECISIONS.has(status)) {
+    throw new PortalInputError("Reviewers can only approve or decline an entry");
+  }
+  if (ids.length === 0) return 0;
+
+  const db = getMysqlPool();
+  const placeholders = ids.map(() => "?").join(",");
+  const pending = [ENTRY_STATUS.SUBMITTED, ENTRY_STATUS.UNDER_REVIEW];
+  const sql =
+    status === ENTRY_STATUS.APPROVED
+      ? `UPDATE monthly_entries
+         SET status = ?, updated_by = ?, comments_resolved_at = CURRENT_TIMESTAMP, comments_resolved_by = ?
+         WHERE id IN (${placeholders})
+           AND state_code = ?
+           AND status IN (?, ?)`
+      : `UPDATE monthly_entries
+         SET status = ?, updated_by = ?
+         WHERE id IN (${placeholders})
+           AND state_code = ?
+           AND status IN (?, ?)`;
+  const params =
+    status === ENTRY_STATUS.APPROVED
+      ? [status, auth.userId, auth.userId, ...ids, auth.profile.state_code, ...pending]
+      : [status, auth.userId, ...ids, auth.profile.state_code, ...pending];
+  const [result] = await db.query(sql, params);
+  const updated = (result as { affectedRows?: number }).affectedRows ?? 0;
+  if (updated === 0) {
+    throw new PortalInputError("Only submitted entries can be approved or declined");
+  }
+  return updated;
 }
 
 export async function bulkSubmitEntries(auth: PortalAuthContext, ids: string[], monthYear: string) {
@@ -352,7 +394,9 @@ function scopedWhere(
     params.push(opts.stateCode);
   }
 
-  if (opts.excludeDraft) {
+  // Reviewers only ever see submitted work for their own state. Drafts stay with editors.
+  const hideDrafts = opts.excludeDraft || profile.role === "state_reviewer";
+  if (hideDrafts) {
     sql += ` AND ${col("status")} <> ?`;
     params.push(ENTRY_STATUS.DRAFT);
   }
@@ -434,5 +478,27 @@ function normalizeEntry(row: RowDataPacket) {
       row.total_project_investment_lakhs != null ? Number(row.total_project_investment_lakhs) : null,
     center_share_lakhs: row.center_share_lakhs != null ? Number(row.center_share_lakhs) : null,
     state_share_lakhs: row.state_share_lakhs != null ? Number(row.state_share_lakhs) : null,
+    total_males: row.total_males != null ? Number(row.total_males) : null,
+    total_females: row.total_females != null ? Number(row.total_females) : null,
+  };
+}
+
+function optionalWholeNumber(value: unknown, label: string): number | null {
+  if (value == null || value === "") return null;
+  const raw = typeof value === "number" ? value : Number(String(value).trim());
+  if (!Number.isFinite(raw) || !Number.isInteger(raw) || raw < 0) {
+    throw new PortalInputError(`${label} must be a whole number of 0 or more`);
+  }
+  return raw;
+}
+
+/** Male and female counts exist only for Capacity Building Training. */
+function participantCounts(activity: string, body: Record<string, unknown>) {
+  if (!isCapacityBuildingTraining(activity.trim())) {
+    return { total_males: null, total_females: null };
+  }
+  return {
+    total_males: optionalWholeNumber(body.total_males, "Total males"),
+    total_females: optionalWholeNumber(body.total_females, "Total females"),
   };
 }

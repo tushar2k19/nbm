@@ -19,9 +19,11 @@ import {
   entryNeedsCommentHighlight,
   entryRowCommentHighlightClass,
 } from "@/components/portal/EntryCommentsButton";
+import { EntryDetailDialog } from "@/components/portal/EntryDetailDialog";
+import { PortalEntrySheet } from "@/components/portal/PortalEntrySheet";
 import { PortalTablePagination } from "@/components/portal/PortalTablePagination";
 import { useClientPagination } from "@/hooks/useClientPagination";
-import { getStatusLabel, getStatusColor, ENTRY_STATUS } from "@/data/dropdowns";
+import { getStatusLabel, getStatusColor, ENTRY_STATUS, getActivityCapacityUnit } from "@/data/dropdowns";
 import {
   formatMonthYear,
   indiaYearMonth,
@@ -30,7 +32,7 @@ import {
   periodDate,
   type ReportingPeriods,
 } from "@/lib/reporting-period";
-import { Plus, Download, Edit, RotateCcw } from "lucide-react";
+import { Plus, Download, Edit, Maximize2, Minimize2, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
@@ -81,6 +83,9 @@ function EditorDashboard() {
   const [selectedEntryId, setSelectedEntryId] = useState<string | null>(null);
   const [isCommentsOpen, setIsCommentsOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [viewingEntry, setViewingEntry] = useState<Record<string, unknown> | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
 
   const fetchEntries = async () => {
     if (!profile?.state_code) return;
@@ -147,6 +152,15 @@ function EditorDashboard() {
     setIsFormOpen(true);
   }
 
+  function openSheetEntry(entry: Record<string, unknown>) {
+    if (isEntryEditable(String(entry.status ?? ""))) {
+      openEditEntry(entry);
+      return;
+    }
+    setViewingEntry(entry);
+    setDetailOpen(true);
+  }
+
   const submitEntriesForReview = async (ids: string[]) => {
     if (month == null) return;
     if (ids.length === 0) {
@@ -184,7 +198,30 @@ function EditorDashboard() {
 
   const exportToExcel = () => {
     if (entries.length === 0) return;
-    const worksheet = XLSX.utils.json_to_sheet(entries);
+    const rows = entries.map((e) => ({
+      "Month/Year": e.month_year ? String(e.month_year).slice(0, 7) : "",
+      "Status": getStatusLabel(String(e.status ?? "")),
+      "Activity": e.activity ?? "",
+      "Beneficiary Name": e.beneficiary_name ?? "",
+      "Beneficiary Type": e.beneficiary_type ?? "",
+      "Father/Husband Name": e.father_husband_name ?? "",
+      "Gender": e.gender ?? "",
+      "Age": e.age ?? "",
+      "Category": e.category ?? "",
+      "Mobile": e.mobile ?? "",
+      "Village": e.village ?? "",
+      "Block": e.block ?? "",
+      "District": e.district ?? "",
+      "State": e.state ?? "",
+      "PIN Code": e.pin_code ?? "",
+      "Total Project Investment (Lakhs)": e.total_project_investment_lakhs ?? "",
+      "Center Share (Lakhs)": e.center_share_lakhs ?? "",
+      "State Share (Lakhs)": e.state_share_lakhs ?? "",
+      "Total Capacity": e.total_capacity ?? "",
+      "Total Capacity Unit": getActivityCapacityUnit(String(e.activity ?? "")) ?? "",
+      "Employment Generated": e.employment_generated ?? "",
+    }));
+    const worksheet = XLSX.utils.json_to_sheet(rows);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, "Entries");
     const period = month == null ? `${year}_all` : periodDate(year, month).slice(0, 7);
@@ -208,7 +245,6 @@ function EditorDashboard() {
     page,
     setPage,
     pageSize,
-    setPageSize,
     totalPages,
     paginatedItems,
     rowOffset,
@@ -264,7 +300,7 @@ function EditorDashboard() {
             onMonthChange={setMonth}
           />
           <Button variant="outline" onClick={exportToExcel}>
-            <Download className="mr-2 h-4 w-4" /> Export Excel
+            <Download className="mr-2 h-4 w-4" /> Export
           </Button>
           <Button onClick={openAddEntry} disabled={month == null} title={month == null ? "Choose a month to add an entry" : undefined}>
             <Plus className="mr-2 h-4 w-4" /> Add Entry
@@ -298,6 +334,15 @@ function EditorDashboard() {
           <h2 className="font-semibold">Data Entries</h2>
           <div className="flex flex-wrap items-center gap-2">
             <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setSheetOpen((open) => !open)}
+              aria-pressed={sheetOpen}
+            >
+              {sheetOpen ? <Minimize2 className="mr-2 h-4 w-4" /> : <Maximize2 className="mr-2 h-4 w-4" />}
+              {sheetOpen ? "Collapse" : "Expand"}
+            </Button>
+            <Button
               variant="default"
               size="sm"
               onClick={() => void handleSubmitSelected()}
@@ -318,6 +363,24 @@ function EditorDashboard() {
           </div>
         </div>
         
+        {sheetOpen ? (
+          <PortalEntrySheet
+            entries={paginatedItems}
+            rowOffset={rowOffset}
+            loading={loading}
+            emptyMessage={month == null ? "No entries for this year." : "No entries found. Click \"Add Entry\" to begin."}
+            onOpenEntry={openSheetEntry}
+            selection={{
+              selectedIds,
+              busy: submitting,
+              isSelectable: (status) => month != null && isEntrySubmittable(status),
+              onToggleEntry: toggleEntrySelection,
+              onToggleAll: toggleSelectAllOnPage,
+              selectAllLabel: "Select all submittable entries on this page",
+              rowLabel: (serial) => `Select entry ${serial} for submission`,
+            }}
+          />
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left whitespace-nowrap">
             <thead className="text-xs text-muted-foreground uppercase bg-muted/40">
@@ -416,16 +479,22 @@ function EditorDashboard() {
             </tbody>
           </table>
         </div>
+        )}
         <PortalTablePagination
           page={page}
           totalPages={totalPages}
           total={entryTotal}
           pageSize={pageSize}
           onPageChange={setPage}
-          onPageSizeChange={setPageSize}
           disabled={loading}
         />
       </div>
+
+      <EntryDetailDialog
+        entry={viewingEntry}
+        open={detailOpen}
+        onOpenChange={setDetailOpen}
+      />
 
       <EditorEntryForm
         open={isFormOpen}

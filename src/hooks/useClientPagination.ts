@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 
-export const PORTAL_PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
+/** Portal tables, including the reviewer expanded sheet, always show 10 rows per page. */
+export const PORTAL_PAGE_SIZE = 10;
+export const PORTAL_PAGE_SIZE_OPTIONS = [PORTAL_PAGE_SIZE] as const;
 export type PortalPageSize = (typeof PORTAL_PAGE_SIZE_OPTIONS)[number];
-export const DEFAULT_PORTAL_PAGE_SIZE: PortalPageSize = 10;
+export const DEFAULT_PORTAL_PAGE_SIZE: PortalPageSize = PORTAL_PAGE_SIZE;
 
 export function useClientPagination<T>(items: T[], resetDeps: readonly unknown[] = []) {
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState<PortalPageSize>(DEFAULT_PORTAL_PAGE_SIZE);
+  const pageSize = DEFAULT_PORTAL_PAGE_SIZE;
 
   const total = items.length;
   const totalPages = Math.max(1, Math.ceil(total / pageSize) || 1);
@@ -15,7 +17,7 @@ export function useClientPagination<T>(items: T[], resetDeps: readonly unknown[]
 
   useEffect(() => {
     setPage(0);
-  }, [resetKey, pageSize, total]);
+  }, [resetKey, total]);
 
   useEffect(() => {
     if (page > totalPages - 1) {
@@ -34,7 +36,6 @@ export function useClientPagination<T>(items: T[], resetDeps: readonly unknown[]
     page: safePage,
     setPage,
     pageSize,
-    setPageSize,
     total,
     totalPages,
     paginatedItems,

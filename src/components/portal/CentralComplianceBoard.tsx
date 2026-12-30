@@ -83,7 +83,6 @@ export function CentralComplianceBoard({ year, month, stateCode }: CentralCompli
     page,
     setPage,
     pageSize,
-    setPageSize,
     totalPages,
     paginatedItems,
     total,
@@ -270,7 +269,6 @@ export function CentralComplianceBoard({ year, month, stateCode }: CentralCompli
           total={total}
           pageSize={pageSize}
           onPageChange={setPage}
-          onPageSizeChange={setPageSize}
           disabled={loading}
         />
       </div>

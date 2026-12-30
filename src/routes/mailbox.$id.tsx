@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Mail } from "lucide-react";
 import { fetchMailboxMessage } from "@/lib/portal-client";
-import { emailPreviewDocument } from "@/lib/nbm-email-template";
+import { emailPreviewDocument, extractPasswordActionFromMail } from "@/lib/nbm-email-template";
 import { formatPortalDateTime } from "@/lib/portal-datetime";
 
 export const Route = createFileRoute("/mailbox/$id")({
@@ -37,6 +37,11 @@ function MailboxPreviewPage() {
     [message],
   );
 
+  const passwordAction = useMemo(
+    () => (message ? extractPasswordActionFromMail(message.text, message.html) : null),
+    [message],
+  );
+
   const resizeIframe = () => {
     const frame = iframeRef.current;
     const doc = frame?.contentDocument;
@@ -53,7 +58,8 @@ function MailboxPreviewPage() {
             <p className="font-semibold">Local email preview</p>
             <p className="mt-0.5 text-amber-900/90 leading-relaxed">
               SMTP is not configured. Messages are stored for review only—the layout below matches what officers will receive
-              when mail goes live.
+              when mail goes live. Use the green button above the preview to open the real activation link (the button inside
+              the email preview cannot navigate in this mode).
             </p>
           </div>
         </div>
@@ -81,13 +87,24 @@ function MailboxPreviewPage() {
                 <dt className="font-medium text-muted-foreground">Sent</dt>
                 <dd className="text-muted-foreground">{formatPortalDateTime(message.createdAt)}</dd>
               </dl>
+              {passwordAction ? (
+                <div className="mt-4 border-t border-border pt-4">
+                  <a
+                    href={passwordAction.href}
+                    className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90"
+                  >
+                    {passwordAction.label}
+                  </a>
+                  <p className="mt-2 text-xs text-muted-foreground break-all">{passwordAction.href}</p>
+                </div>
+              ) : null}
             </header>
             <div className="bg-[#ebe8e1] p-0">
               <iframe
                 ref={iframeRef}
                 title="Email body preview"
                 className="block w-full min-h-[420px] border-0"
-                sandbox="allow-same-origin"
+                sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
                 srcDoc={iframeSrcDoc}
                 onLoad={resizeIframe}
               />

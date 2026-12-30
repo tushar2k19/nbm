@@ -64,3 +64,15 @@ export const stateNameToCode: Record<string, string> = Object.fromEntries(
 export function getStateName(code: string): string {
   return stateCodeToName[code] ?? code;
 }
+
+/** North-Eastern states for the NBM Centre–State share split, including Sikkim. */
+const NORTH_EAST_STATE_CODES = new Set(["AR", "AS", "MN", "ML", "MZ", "NL", "SK", "TR"]);
+
+export function isNorthEasternState(state: string): boolean {
+  const trimmed = state.trim();
+  if (!trimmed) return false;
+  const asCode = trimmed.toUpperCase();
+  if (NORTH_EAST_STATE_CODES.has(asCode)) return true;
+  const code = stateNameToCode[trimmed];
+  return code != null && NORTH_EAST_STATE_CODES.has(code);
+}

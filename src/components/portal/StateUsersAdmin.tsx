@@ -125,7 +125,6 @@ export function StateUsersAdmin({ stateCode = null }: StateUsersAdminProps) {
     page,
     setPage,
     pageSize,
-    setPageSize,
     totalPages,
     paginatedItems,
     total: userTotal,
@@ -216,7 +215,6 @@ export function StateUsersAdmin({ stateCode = null }: StateUsersAdminProps) {
         total={userTotal}
         pageSize={pageSize}
         onPageChange={setPage}
-        onPageSizeChange={setPageSize}
         disabled={loading}
       />
 

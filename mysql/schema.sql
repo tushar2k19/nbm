@@ -54,6 +54,8 @@ CREATE TABLE IF NOT EXISTS monthly_entries (
   center_share_lakhs DECIMAL(12, 2) NULL,
   state_share_lakhs DECIMAL(12, 2) NULL,
   total_capacity VARCHAR(255) NULL,
+  total_males INT NULL,
+  total_females INT NULL,
   employment_generated INT NULL,
   status VARCHAR(32) NOT NULL DEFAULT 'draft',
   submitted_at TIMESTAMP NULL,
